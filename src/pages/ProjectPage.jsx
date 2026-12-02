@@ -1,37 +1,41 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { projects } from "../data/projects";
 
 function ProjectPage() {
     const { projectId } = useParams();
     const project = projects[projectId];
 
-    if (!project) {
+    if (!project || !project.details) {
         return (
-            <main className="project-page">
+            <section className="project-hero">
                 <h1>Project not found</h1>
-            </main>
+                <Link to="/">Back to home</Link>
+            </section>
         );
     }
 
+    const Details = project.details;
+
     return (
         <>
-            <main className="project-page">
-                <h1 className="project-title">{project.title}</h1>
+            <header>
+                <nav className="navbar">
+                    <Link to="/" className="logo">Peter Ouchakov</Link>
 
-                <p className="project-description">{project.description}</p>
+                    <ul className="nav-links">
+                        <li><Link to="/">Home</Link></li>
+                        <li><a href="/#projects">Projects</a></li>
+                    </ul>
+                </nav>
+            </header>
 
-                <h2>Technologies</h2>
+            <section className="section project-content">
+                <Details />
+            </section>
 
-                <ul className="tech-list">
-                    {project.technologies.map((technology) => (
-                        <li key={technology}>{technology}</li>
-                    ))}
-                </ul>
-
-                <a className="project-github" href={project.github} target="_blank" rel="noopener noreferrer">
-                    View on GitHub
-                </a>
-            </main>
+            <footer>
+                <p>© 2026 Peter Ouchakov</p>
+            </footer>
         </>
     );
 }

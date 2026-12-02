@@ -13,7 +13,7 @@ function Projects() {
             <p className="project-skills">{project.technologies.join(" · ")}</p>
 
             <div className="project-links">
-              {project.page && <Link to={project.page}>Details</Link>}
+              {project.details && <Link to={"/projects/" + id}>More details</Link>}
               {project.github && (
                 <a href={project.github} target="_blank" rel="noreferrer">
                   GitHub

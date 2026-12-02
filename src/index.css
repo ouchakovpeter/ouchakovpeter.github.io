@@ -497,3 +497,121 @@ footer {
         text-decoration: underline;
     }
 }
+
+/* Project details page */
+
+.project-hero {
+    text-align: center;
+    padding: 3rem 1.25rem 1rem;
+}
+
+.project-hero h1 {
+    font-size: 3rem;
+    color: var(--color-accent);
+    margin-bottom: 0.625rem;
+}
+
+.project-content h2 {
+    margin-bottom: 0.75rem;
+}
+
+.project-content p,
+.project-content ul,
+.project-content ol {
+    margin: 0.75rem 1.5625rem;
+}
+
+.project-content ul,
+.project-content ol {
+    padding-left: 1.5rem;
+}
+
+.project-content li {
+    margin-bottom: 0.2rem;
+}
+
+.project-content h3 {
+    margin: 1.25rem 1.5625rem 0;
+    color: var(--color-accent);
+}
+
+.project-content img {
+    display: block;
+    width: 100%;
+    margin: 1rem 0;
+    border-radius: 3px;
+    box-shadow:
+        0 0.625rem 1.875rem rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.project-content a {
+    text-decoration: underline;
+}
+
+/* Tables: white outlines, centered */
+
+.project-content table {
+    margin: 1rem auto;
+    border-collapse: collapse;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.project-content th,
+.project-content td {
+    padding: 0.35rem 0.9rem;
+    text-align: left;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.project-content th {
+    color: var(--color-accent);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Section dividers: space above and below the line */
+
+.project-content hr {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    margin: 2rem 0;
+}
+
+/* Code blocks and diagrams */
+
+.project-content pre {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.project-content code {
+    font-family: Consolas, monospace;
+    font-size: 0.9em;
+}
+
+/* Quote boxes (lines starting with >) */
+
+.project-content blockquote {
+    margin: 1rem 1.5625rem;
+    padding: 0.5rem 1rem;
+    border-left: 3px solid rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.project-content blockquote p {
+    margin: 0;
+}
+
+/* plant uml */
+
+.project-content img[src*="plantuml"] {
+    width: auto;
+    max-width: 100%;
+    margin: 1.5rem auto;
+    box-shadow: none;
+    border-radius: 0;
+}

@@ -1,0 +1,356 @@
+<div className="project-hero">
+    <h1>Self-Hosted Homelab Infrastructure</h1>
+    {/* <p className="project-skills">Linux · Proxmox · Docker · WireGuard · DNS · NAS · Networking · Firewall Configuration</p> */}
+</div>
+
+---
+
+## Overview
+
+My homelab started as an old PC running Ubuntu Server, with no VPN and no advanced networking. Over time it grew into a small self-hosted environment with dedicated compute, remote access, network storage, virtualization, and two Minecraft servers.
+
+The goal is a reliable environment where I can run services, store files, learn networking and virtualization, and keep control of my own infrastructure.
+
+It has gone through seven stages so far:
+
+1. An old PC running Ubuntu Server.
+2. A VPN, plus learning DNS, domains, and remote access.
+3. A Samco mini PC to host Minecraft servers.
+4. Retiring the original PC and moving everything onto the Samco.
+5. Installing Proxmox and moving Ubuntu Server into a virtual machine.
+6. A QNAP TS-233 NAS for dedicated storage.
+7. Planning network isolation with a managed Cisco switch and VLANs.
+
+---
+
+## The Beginning
+
+My first homelab machine was my old personal computer. I installed Ubuntu Server on it and started experimenting with running my own services. The setup was simple: one old desktop, Ubuntu Server, and basic administration. There was no VPN, no NAS, and no virtualization.
+
+It was where I learned Linux server administration and self-hosting. I later retired it as the infrastructure grew.
+
+### What I learned
+
+- Installing and administering Ubuntu Server
+- Running services on dedicated hardware
+- Managing a server without a desktop environment
+
+---
+
+## VPN, DNS, and Remote Access
+
+As the homelab grew, I wanted to reach my services from outside the house. That pulled me into networking. I set up a Raspberry Pi 4 as a WireGuard VPN server and started learning DNS, so services could be reached by name instead of by IP address.
+
+| Component | Technology | Purpose |
+|---|---|---|
+| Hardware | Raspberry Pi 4 | Runs the VPN server |
+| VPN | WireGuard | Encrypted remote access to my home network |
+| DNS | FreeDNS | Domain names and DNS records |
+
+### Why a VPN?
+
+WireGuard lets me reach my home network remotely without exposing every internal service directly to the internet. The Raspberry Pi is still part of the setup today.
+
+This stage taught me:
+
+- VPN configuration
+- DNS records and domain management
+- IP addressing
+- Remote access and network troubleshooting
+
+---
+
+## The Samco Mini PC
+
+To expand the homelab, I added a Samco mini PC. It started with Ubuntu Server installed directly and became the main machine for my Minecraft servers.
+
+| Component | Specification |
+|---|---|
+| Model | Samco U58 |
+| CPU | AMD Ryzen 7 5825U (8 cores / 16 threads) |
+| Memory | ~30 GiB |
+| Internal storage | 1 TB NVMe SSD |
+| External storage | 1 TB Kingston XS1000 SSD |
+
+### Minecraft hosting
+
+I run two Minecraft servers as Docker containers. They originally ran on Ubuntu Server directly on the Samco, and now run inside an Ubuntu Server VM on Proxmox.
+
+- **Docker image:** `itzg/minecraft-server`
+- **Server software:** Paper, Minecraft 1.21.1
+- **World:** Large biomes, 10,000-block world border
+- **Access:** Whitelist enabled
+
+### Why Docker?
+
+Each server runs in its own container with separate configuration and persistent world data. That makes it easy to:
+
+- Run several servers side by side
+- Keep their environments separate
+- Allocate resources per server
+- Update or recreate containers without losing worlds
+
+---
+
+## Retiring the Original PC
+
+Once the Samco took over the main workload, I retired the original PC. Instead of one old computer doing everything, each machine now has a clear role:
+
+1. **Samco mini PC:** compute and virtualization
+2. **Raspberry Pi 4:** WireGuard VPN
+3. **QNAP TS-233:** network storage
+
+---
+
+## Moving to Proxmox
+
+One of the biggest changes was replacing Ubuntu Server on the Samco with **Proxmox VE** as the main operating system. Ubuntu Server now runs inside a virtual machine.
+
+```plantuml
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontColor #e5e5e5
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #e5e5e5
+skinparam ArrowFontColor #e5e5e5
+skinparam shadowing false
+skinparam nodeBorderColor #e5e5e5
+skinparam nodeBackgroundColor #0b1a2e
+skinparam rectangleBorderColor #e5e5e5
+skinparam rectangleBackgroundColor #0b1a2e
+skinparam componentBorderColor #e5e5e5
+skinparam componentBackgroundColor #12263f
+skinparam cloudBorderColor #e5e5e5
+skinparam cloudBackgroundColor #0b1a2e
+skinparam databaseBorderColor #e5e5e5
+skinparam databaseBackgroundColor #0b1a2e
+
+node "Samco Mini PC" {
+  node "Proxmox VE" {
+    node "Ubuntu Server VM" {
+      rectangle "Docker" {
+        component "Minecraft Server 1"
+        component "Minecraft Server 2"
+      }
+    }
+  }
+}
+@enduml
+```
+
+### Why Proxmox?
+
+Proxmox separates applications from the physical machine and lets me add workloads without buying more hardware. It lets me:
+
+- Run multiple virtual machines
+- Test different operating systems
+- Separate workloads from each other
+- Control CPU and memory allocation
+- Take snapshots before risky changes
+
+The trade-off is some overhead: CPU, memory, and storage are shared between workloads, so the Minecraft servers need enough resources set aside to run reliably.
+
+---
+
+## Adding the QNAP TS-233 NAS
+
+I added a QNAP TS-233 NAS for dedicated network storage. It's used for files only, not for running applications.
+
+Keeping storage separate from compute means I can experiment with Proxmox, Ubuntu, and Docker without putting important data at risk. It also gives every computer in the house one central place for files.
+
+The planned folder layout:
+
+```text
+/
+├── peter/
+│   ├── books/
+│   ├── photos/
+│   ├── wiki/
+│   └── personal/
+├── ryan/
+│   └── personal/
+├── company/
+└── shared/
+    └── minecraft-backups/
+```
+
+> A NAS isn't a backup on its own. It doesn't protect against every hardware failure, accidental deletion, or ransomware, so a proper backup strategy is still on the list.
+
+---
+
+## NAS and Samco Security
+
+The Samco runs internet-facing applications, while the NAS holds personal data. So communication between them is deliberately one-way:
+
+- The NAS can start connections to the Samco.
+- The Samco cannot start connections to the NAS.
+
+```plantuml
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontColor #e5e5e5
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #e5e5e5
+skinparam ArrowFontColor #e5e5e5
+skinparam shadowing false
+skinparam nodeBorderColor #e5e5e5
+skinparam nodeBackgroundColor #0b1a2e
+skinparam rectangleBorderColor #e5e5e5
+skinparam rectangleBackgroundColor #0b1a2e
+skinparam componentBorderColor #e5e5e5
+skinparam componentBackgroundColor #12263f
+skinparam cloudBorderColor #e5e5e5
+skinparam cloudBackgroundColor #0b1a2e
+skinparam databaseBorderColor #e5e5e5
+skinparam databaseBackgroundColor #0b1a2e
+skinparam participantBorderColor #e5e5e5
+skinparam participantBackgroundColor #0b1a2e
+skinparam sequenceLifeLineBorderColor #e5e5e5
+
+participant "QNAP NAS" as NAS
+participant "Samco" as Samco
+
+NAS -> Samco : new connection (allowed)
+Samco --> NAS : reply (allowed)
+Samco ->x NAS : new connection (blocked)
+@enduml
+```
+
+This limits what a compromised server could do to important files. A stateful firewall allows replies to connections the NAS started, while blocking new connections from the Samco. Devices on the same LAN aren't isolated automatically, so this has to be enforced with firewall rules.
+
+---
+
+## Next Up: Cisco Switch and VLANs
+
+The next big step is a managed Cisco switch (likely a Catalyst C1200) and VLANs, so devices are split into separate networks instead of all sharing one LAN.
+
+VLANs divide one physical network into separate broadcast domains. Traffic between them has to go through a router or Layer 3 switch, where firewall rules decide what's allowed.
+
+```plantuml
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontColor #e5e5e5
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #e5e5e5
+skinparam ArrowFontColor #e5e5e5
+skinparam shadowing false
+skinparam nodeBorderColor #e5e5e5
+skinparam nodeBackgroundColor #0b1a2e
+skinparam rectangleBorderColor #e5e5e5
+skinparam rectangleBackgroundColor #0b1a2e
+skinparam componentBorderColor #e5e5e5
+skinparam componentBackgroundColor #12263f
+skinparam cloudBorderColor #e5e5e5
+skinparam cloudBackgroundColor #0b1a2e
+skinparam databaseBorderColor #e5e5e5
+skinparam databaseBackgroundColor #0b1a2e
+
+rectangle "Router / Firewall\n(inter-VLAN rules)" as FW
+
+rectangle "Personal VLAN\ncomputers and devices" as P
+rectangle "Servers VLAN\nProxmox workloads" as S
+rectangle "Storage VLAN\nNAS" as ST
+rectangle "Game Servers VLAN\nMinecraft" as G
+rectangle "Company VLAN\ncompany infrastructure" as C
+rectangle "Management VLAN\nadmin interfaces" as M
+
+FW -up- P
+FW -up- S
+FW -up- ST
+FW -down- G
+FW -down- C
+FW -down- M
+@enduml
+```
+
+### Goals
+
+- Stop unnecessary communication between devices
+- Separate personal computers from servers
+- Restrict access to storage
+- Keep company and personal infrastructure apart
+- Make the network easier to troubleshoot
+
+A managed switch alone doesn't provide isolation. The design also has to decide where inter-VLAN routing happens and where firewall rules are enforced.
+
+---
+
+## Future Plans
+
+- **More VMs and services:** personal web services, development environments, and other self-hosted apps on Proxmox.
+- **Personal knowledge base:** a MediaWiki instance running in a VM, with its files stored on the NAS.
+- **Better backups:** decide what gets backed up, how often, how many versions to keep, and test restores regularly.
+
+---
+
+## Current Architecture
+
+| Component | Role | Status |
+|---|---|---|
+| Original homelab PC | Early Ubuntu Server host | Retired |
+| Raspberry Pi 4 | WireGuard VPN | In use |
+| FreeDNS | DNS and domains | In use |
+| Samco mini PC | Virtualization host | In use |
+| Proxmox VE | Hypervisor | In use |
+| Ubuntu Server VM | Application host | In use |
+| Docker | Container runtime | In use |
+| Minecraft servers (2) | Game hosting | In use |
+| QNAP TS-233 | Network storage | In use |
+| Cisco managed switch | VLAN segmentation | Planned |
+
+```plantuml
+@startuml
+skinparam backgroundColor transparent
+skinparam defaultFontColor #e5e5e5
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #e5e5e5
+skinparam ArrowFontColor #e5e5e5
+skinparam shadowing false
+skinparam nodeBorderColor #e5e5e5
+skinparam nodeBackgroundColor #0b1a2e
+skinparam rectangleBorderColor #e5e5e5
+skinparam rectangleBackgroundColor #0b1a2e
+skinparam componentBorderColor #e5e5e5
+skinparam componentBackgroundColor #12263f
+skinparam cloudBorderColor #e5e5e5
+skinparam cloudBackgroundColor #0b1a2e
+skinparam databaseBorderColor #e5e5e5
+skinparam databaseBackgroundColor #0b1a2e
+
+cloud "Internet" as NET
+node "Home router" as R
+
+node "Raspberry Pi 4" as PI {
+  component "WireGuard VPN"
+}
+
+node "Samco Mini PC" as SAM {
+  node "Proxmox VE" {
+    node "Ubuntu Server VM" {
+      rectangle "Docker" {
+        component "Minecraft Server 1"
+        component "Minecraft Server 2"
+      }
+    }
+  }
+}
+
+database "QNAP TS-233 NAS" as NAS
+
+NET -- R
+R -- PI
+R -- SAM
+R -- NAS
+NAS ..> SAM : one-way access
+@enduml
+```
+
+---
+
+## Design Principles
+
+- **Local control:** host my own services and data instead of depending on cloud platforms and subscriptions.
+- **Separation of responsibilities:** each device has one clear job, whether that's VPN, compute, storage, or networking.
+- **Security through isolation:** storage, personal files, company data, and applications don't trust each other just because they share a network.
+- **Maintainability:** every service should have documented configuration, storage locations, networking, and backups.
+- **Learning by doing:** Linux, Docker, Proxmox, DNS, WireGuard, VLANs, firewalls, storage, and backup and recovery.
