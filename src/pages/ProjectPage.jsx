@@ -1,9 +1,14 @@
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { projects } from "../data/projects";
 
 function ProjectPage() {
     const { projectId } = useParams();
     const project = projects[projectId];
+
+    useEffect(() => {
+        window.scrollTo({ top: 0, behavior: "instant" });
+    }, [projectId]);
 
     if (!project || !project.details) {
         return (
