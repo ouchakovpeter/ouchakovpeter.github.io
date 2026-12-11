@@ -8,6 +8,14 @@ export const projects = {
     technologies: ["JavaScript, HTML, CSS, JSX, React, Node.js, WebGL, UI Design, Web Hosting"],
     github: "https://github.com/ouchakovpeter/ouchakovpeter.github.io",
   },
+  pos: {
+    title: "DragonEndPOS | Café Point of Sale System",
+    description: "A desktop point-of-sale system for a café, built in C++ and Qt as a team project for COMP 3004. Customers, kitchen staff, cashiers, and managers each get their own interface. It covers online ordering, a kitchen order queue, the full order lifecycle including cancellations and refunds, loyalty points, and menu price management. All data is stored in SQLite and mapped back into domain objects. The system was designed with a UML subsystem decomposition to keep coupling low and cohesion high.",
+    technologies: ["C++", "Qt", "SQLite", "SQL", "UML", "Object-Oriented Design", "Software Architecture", "Design Patterns"],
+    github: "https://github.com/ouchakovpeter/DragonEndPOS-D2",
+    images: ["/assets/projects/dragon_endpos.webp"],
+    //details: pos,
+  },
   game: {
     title: "RTS Java Project",
     description: "An ongoing pseudo 3D isometric town-building and management game built in Java. Features a custom game engine with procedural terrain. I’m planning on adding resources, buildings, and population systems, combining simulation mechanics with real-time rendering. Developed as a long-term project to explore game architecture, graphics programming, and interactive systems. Inspired by Clash of Clans and other RTS games.",
